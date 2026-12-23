@@ -190,6 +190,23 @@ dialog.modal::backdrop{background:rgba(4,40,70,.5);backdrop-filter:blur(3px)}
 footer{margin-top:18px;text-align:center;font-size:.85rem;color:var(--muted);display:grid;gap:10px;justify-items:center}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
+/* redesign v2 */
+.sun{position:absolute;top:-180px;left:-140px;width:560px;height:560px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.9),rgba(255,255,255,.25) 40%,rgba(255,255,255,0) 68%)}
+[data-theme="dark"] .sun{background:radial-gradient(circle,rgba(76,195,247,.28),rgba(76,195,247,0) 66%)}
+.glass{box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(255,255,255,.25)}
+h2{display:flex;align-items:center;gap:8px}
+.panel>h2::before,.top3 h2::before,.daily h2::before{content:"";width:6px;height:1.1em;border-radius:6px;background:linear-gradient(180deg,#78e03a,#18b6ff);box-shadow:0 0 8px rgba(24,182,255,.5)}
+.ring{filter:drop-shadow(0 4px 8px rgba(24,150,230,.35))}
+.task,.topitem,.stat{transition:transform .15s,box-shadow .15s}
+.task:hover,.topitem:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(8,84,140,.18)}
+.btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -2px 4px rgba(0,60,110,.15),0 3px 8px rgba(0,80,140,.3)}
+.btn:active{box-shadow:inset 0 3px 6px rgba(0,60,110,.35)}
+.tab::before{margin-right:8px;opacity:.85}
+#tab-tasks::before{content:"\2713"}#tab-cards::before{content:"\25A3"}#tab-focus::before{content:"\25CF"}
+.tab:not([aria-selected="true"]):hover{background:rgba(255,255,255,.35)}
+.scene{filter:drop-shadow(0 14px 14px rgba(8,84,140,.2))}
+.toast button{margin-left:12px;padding:4px 14px;min-height:32px;border-radius:999px;border:1px solid #1479b8;background:linear-gradient(180deg,#e9fbff,#8fe0ff);color:#04283f;font-weight:800;cursor:pointer}
+.toast.act{pointer-events:auto}
 @media (max-width:760px){
   .addform{grid-template-columns:1fr 1fr}
   .addform .title{grid-column:1/-1}
@@ -255,7 +272,7 @@ footer{margin-top:18px;text-align:center;font-size:.85rem;color:var(--muted);dis
 </style>
 </head>
 <body>
-<div class="scenery" aria-hidden="true" id="scenery"><div class="hill h2"></div><div class="hill h1"></div></div>
+<div class="scenery" aria-hidden="true" id="scenery"><div class="sun"></div><div class="hill h2"></div><div class="hill h1"></div></div>
 
 <div class="app">
   <header class="glass top">
@@ -506,9 +523,10 @@ function focusToday() {
 
 /* ---------- toast e modal ---------- */
 let toastTimer;
-function toast(msg) {
-  const t = $('toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+function toast(msg, action) {
+  const t = $('toast'); t.replaceChildren(msg); t.classList.add('show'); t.classList.toggle('act', !!action);
+  if (action) t.append(h('button', { type: 'button', onclick: () => { t.classList.remove('show', 'act'); action.run(); } }, action.label));
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show', 'act'), action ? 6000 : 3200);
 }
 
 function openForm(cfg, onSubmit) {
@@ -658,8 +676,9 @@ function toggleTask(id, fromTop) {
 }
 function deleteTask(id) {
   const x = state.tasks.find(t => t.id === id); if (!x) return;
-  if (!confirm(`Excluir a tarefa "${x.title}"?`)) return;
-  state.tasks = state.tasks.filter(t => t.id !== id); save(); renderTasks(); toast('Tarefa excluída.');
+  const idx = state.tasks.indexOf(x);
+  state.tasks.splice(idx, 1); save(); renderTasks();
+  toast('Tarefa excluída.', { label: 'Desfazer', run: () => { state.tasks.splice(Math.min(idx, state.tasks.length), 0, x); save(); renderTasks(); toast('Tarefa restaurada.'); } });
 }
 function editTask(id) {
   const x = state.tasks.find(t => t.id === id); if (!x) return;
