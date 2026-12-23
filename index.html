@@ -213,7 +213,7 @@ footer{margin-top:22px;text-align:center;font-size:.84rem;color:var(--muted);dis
   .mact .btn{width:100%}
   footer .btn{width:100%}
 }
-.weekly{padding:20px;margin-bottom:18px}
+.planner{padding:20px;margin-bottom:18px}.planner-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}.planner-form{display:grid;grid-template-columns:minmax(180px,2fr) repeat(3,minmax(90px,1fr)) auto;gap:10px;align-items:end;padding-bottom:16px;border-bottom:2px dashed var(--edge)}.plan-list{display:grid;gap:10px;margin-top:14px}.plan-card{padding:14px;border:2px solid var(--edge);border-radius:8px;background:var(--paper)}.plan-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.plan-title{font-weight:800;overflow-wrap:anywhere}.plan-meta{font-size:.8rem;color:var(--muted);margin-top:3px}.plan-progress{height:10px;border:1.5px solid var(--edge);background:var(--surface);border-radius:4px;overflow:hidden;margin:10px 0 5px}.plan-progress i{display:block;height:100%;background:var(--go)}.plan-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.plan-archived{opacity:.7}@media(max-width:760px){.planner-form{grid-template-columns:1fr 1fr}.planner-form>div:first-child{grid-column:1/-1}.planner-form .btn{grid-column:1/-1}}@media(max-width:620px){.planner{padding:16px 14px}.planner-head{flex-wrap:wrap}.plan-top{flex-direction:column}.plan-actions .btn{flex:1}.planner-form{gap:10px}}.weekly{padding:20px;margin-bottom:18px}
 .weekly-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .weekly-head h2{margin-bottom:2px}
 .streak{flex:none;padding:6px 10px;border:2px solid var(--edge);border-radius:8px;background:var(--back);font-size:.78rem;font-weight:900}
@@ -290,6 +290,18 @@ footer{margin-top:22px;text-align:center;font-size:.84rem;color:var(--muted);dis
     </div>
     <div class="week-chart" id="weekChart" role="img" aria-label="Atividade diária nos últimos sete dias"></div>
     <p class="small-note week-foot" id="weekInsight">Cada sessão conta. Continue construindo consistência.</p>
+  </section>
+
+  <section class="glass planner" aria-labelledby="plannerTitle">
+    <div class="planner-head"><div><h2 id="plannerTitle">Plano de estudos</h2><p class="small-note">Transforme um objetivo em sessões distribuídas no calendário.</p></div><span class="streak" id="planSummary">Nenhum plano ativo</span></div>
+    <form class="planner-form" id="planForm" novalidate>
+      <div><label class="lbl" for="planTitle">O que você quer aprender?</label><input class="field" id="planTitle" maxlength="90" placeholder="Ex.: JavaScript avançado" required></div>
+      <div><label class="lbl" for="planSessions">Sessões/semana</label><select class="field" id="planSessions"><option value="1">1 sessão</option><option value="2">2 sessões</option><option value="3" selected>3 sessões</option><option value="4">4 sessões</option><option value="5">5 sessões</option><option value="6">6 sessões</option><option value="7">7 sessões</option></select></div>
+      <div><label class="lbl" for="planMinutes">Minutos/sessão</label><select class="field" id="planMinutes"><option>25</option><option selected>50</option><option>75</option><option>90</option><option>120</option></select></div>
+      <div><label class="lbl" for="planWeeks">Duração</label><select class="field" id="planWeeks"><option value="1">1 semana</option><option value="2">2 semanas</option><option value="3" selected>3 semanas</option><option value="4">4 semanas</option><option value="6">6 semanas</option><option value="8">8 semanas</option><option value="12">12 semanas</option></select></div>
+      <button class="btn green" type="submit">Criar plano</button>
+    </form>
+    <div class="plan-list" id="planList"><p class="empty">Crie seu primeiro plano de estudos.</p></div>
   </section>
 
   <nav class="glass tabs" role="tablist" aria-label="Seções" id="tabs">
@@ -486,6 +498,7 @@ function seed(prefs) {
     ],
     focus: { date: todayISO(), sessions: 1, minutes: 25 },
     history: {},
+    plans: [],
     prefs: Object.assign({ theme: dark ? 'dark' : 'light', demo: false, tab: 'tasks', cat: 'all', status: 'all', sort: 'due', deck: 'all', search: '', reviewOnly: false }, prefs || {})
   };
 }
@@ -506,6 +519,16 @@ function load() {
   return seed();
 }
 let state = load();
+state.plans = normalizePlans(state.plans);
+function normalizePlans(plans) {
+  if (!Array.isArray(plans)) return [];
+  return plans.filter(p => p && typeof p.id === 'string' && typeof p.title === 'string' && p.title.length <= 90).slice(0, 100).map(p => ({
+    id: p.id, title: p.title.slice(0, 90), sessionsPerWeek: Math.min(7, Math.max(1, Number(p.sessionsPerWeek) || 3)),
+    minutes: Math.min(240, Math.max(15, Number(p.minutes) || 50)), weeks: Math.min(12, Math.max(1, Number(p.weeks) || 3)),
+    startDate: isISO(p.startDate) ? p.startDate : todayISO(), taskIds: Array.isArray(p.taskIds) ? p.taskIds.filter(id => typeof id === 'string').slice(0, 84) : [],
+    archived: !!p.archived, created: Number(p.created) || Date.now()
+  }));
+}
 function normalizeCards(cards) {
   return cards.map(c => ({ ...c, interval: Number.isFinite(Number(c.interval)) ? Math.max(0, Number(c.interval)) : 0,
     repetitions: Number.isFinite(Number(c.repetitions)) ? Math.max(0, Number(c.repetitions)) : 0,
@@ -669,6 +692,41 @@ function renderWeekly() {
     : 'Sua semana começa com uma página em branco. Faça uma sessão de foco ou revise alguns cartões para registrar seu progresso.';
 }
 
+/* ---------- plano de estudos ---------- */
+function renderPlans() {
+  const list = $('planList'), active = state.plans.filter(p => !p.archived);
+  $('planSummary').textContent = active.length ? active.length + (active.length === 1 ? ' plano ativo' : ' planos ativos') : 'Nenhum plano ativo';
+  list.replaceChildren();
+  if (!state.plans.length) { list.append(h('p', { class: 'empty' }, 'Crie seu primeiro plano e deixe o Aprendum distribuir as sessões por você.')); return; }
+  state.plans.slice().sort((a, b) => Number(a.archived) - Number(b.archived) || b.created - a.created).forEach(plan => {
+    const linked = state.tasks.filter(t => plan.taskIds.includes(t.id)), done = linked.filter(t => t.done).length, total = plan.taskIds.length, pct = total ? Math.round(done / total * 100) : 0;
+    const end = new Date(plan.startDate + 'T12:00:00'); end.setDate(end.getDate() + plan.weeks * 7 - 1);
+    const period = new Date(plan.startDate + 'T12:00:00').toLocaleDateString('pt-BR') + ' – ' + end.toLocaleDateString('pt-BR');
+    list.append(h('article', { class: 'plan-card' + (plan.archived ? ' plan-archived' : '') },
+      h('div', { class: 'plan-top' }, h('div', {}, h('div', { class: 'plan-title' }, plan.title), h('div', { class: 'plan-meta' }, plan.sessionsPerWeek + ' sessões/semana · ' + plan.minutes + ' min por sessão · ' + period)),
+        h('span', { class: 'chip ' + (plan.archived || pct === 100 ? 'baixa' : 'media') }, plan.archived ? 'Arquivado' : pct === 100 ? 'Concluído' : 'Em andamento')),
+      h('div', { class: 'plan-progress', role: 'progressbar', 'aria-label': 'Progresso de ' + plan.title, 'aria-valuemin': '0', 'aria-valuemax': String(total), 'aria-valuenow': String(done) }, h('i', { style: 'width:' + pct + '%' })),
+      h('div', { class: 'plan-meta' }, done + ' de ' + total + ' sessões concluídas · ' + pct + '%'),
+      h('div', { class: 'plan-actions' },
+        h('button', { class: 'btn ghost small', type: 'button', onclick: () => { state.prefs.search = plan.title; $('taskSearch').value = plan.title; state.prefs.cat = 'Estudos'; state.prefs.status = 'all'; save(); renderTasks(); showTab('tasks'); } }, 'Ver sessões'),
+        h('button', { class: 'btn ghost small', type: 'button', onclick: () => { plan.archived = !plan.archived; save(); renderPlans(); toast(plan.archived ? 'Plano arquivado.' : 'Plano reativado.'); } }, plan.archived ? 'Reativar' : 'Arquivar'))));
+  });
+}
+$('planForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const title = $('planTitle').value.trim(), sessions = Number($('planSessions').value), minutes = Number($('planMinutes').value), weeks = Number($('planWeeks').value);
+  if (!title) { toast('Informe o que você quer aprender.'); $('planTitle').focus(); return; }
+  if (state.plans.filter(p => !p.archived).length >= 10) { toast('Você já tem 10 planos ativos. Arquive um antes de criar outro.'); return; }
+  const plan = { id: uid(), title, sessionsPerWeek: sessions, minutes, weeks, startDate: todayISO(), taskIds: [], archived: false, created: Date.now() };
+  const start = new Date(plan.startDate + 'T12:00:00'), total = sessions * weeks;
+  for (let i = 0; i < total; i++) {
+    const offset = Math.floor(i / sessions) * 7 + Math.round((i % sessions) * 7 / sessions), due = new Date(start);
+    due.setDate(due.getDate() + offset);
+    const id = uid(); plan.taskIds.push(id);
+    state.tasks.push({ id, title: 'Estudar: ' + title + ' · Sessão ' + (i + 1) + '/' + total, cat: 'Estudos', due: toISO(due), prio: 'media', done: false, doneAt: null, created: Date.now() + i, studyPlanId: plan.id, plannedMinutes: minutes });
+  }
+  state.plans.push(plan); save(); $('planTitle').value = ''; renderPlans(); renderTasks(); toast(total + ' sessões adicionadas às suas tarefas.');
+});
 /* ---------- 3 principais prioridades ---------- */
 function topTasks() {
   const t = todayISO();
@@ -736,6 +794,7 @@ function renderTasks(focusId) {
   });
   if (focusId) { const el = ul.querySelector(`.chk[data-id="${focusId}"]`); if (el) el.focus(); }
   renderDaily();
+  renderPlans();
 }
 function toggleTask(id, fromTop) {
   const x = state.tasks.find(t => t.id === id); if (!x) return;
@@ -975,7 +1034,7 @@ function renderAll() {
   $('taskSearch').value = state.prefs.search || '';
   $('reviewOnly').checked = !!state.prefs.reviewOnly;
   $('aDue').value = todayISO();
-  renderTasks(); renderCards();
+  renderTasks(); renderCards(); renderPlans();
   if (!T.running) resetTimer();
   showTab(['tasks', 'cards', 'focus'].includes(state.prefs.tab) ? state.prefs.tab : 'tasks');
 }
@@ -1002,10 +1061,11 @@ $('backupFile').addEventListener('change', async e => {
     if (!incoming || !Array.isArray(incoming.tasks) || !Array.isArray(incoming.cards) || incoming.tasks.length > 5000 || incoming.cards.length > 5000) throw new Error('Formato inválido');
     const safeTasks = incoming.tasks.every(x => x && typeof x.title === 'string' && typeof x.id === 'string' && isISO(x.due) && CATS.includes(x.cat) && Object.prototype.hasOwnProperty.call(PRIOS, x.prio) && typeof x.done === 'boolean');
     const safeCards = incoming.cards.every(x => x && typeof x.front === 'string' && typeof x.back === 'string' && typeof x.deck === 'string' && x.front.length <= 500 && x.back.length <= 500 && x.deck.length <= 40);
-    if (!safeTasks || !safeCards) throw new Error('Dados inconsistentes');
+    const safePlans = incoming.plans == null || (Array.isArray(incoming.plans) && incoming.plans.length <= 100 && incoming.plans.every(p => p && typeof p.id === 'string' && typeof p.title === 'string' && p.title.length <= 90));
+    if (!safeTasks || !safeCards || !safePlans) throw new Error('Dados inconsistentes');
     if (!confirm(`Importar ${incoming.tasks.length} tarefa(s) e ${incoming.cards.length} flashcard(s)? Os dados atuais serão substituídos.`)) return;
     const defaults = seed(); state = { ...defaults, ...incoming, prefs: { ...defaults.prefs, ...(incoming.prefs || {}) }, focus: incoming.focus || defaults.focus };
-    state.cards = normalizeCards(state.cards); state.history = normalizeHistory(state.history); save(); resetTimer(); renderAll(); toast('Backup restaurado com sucesso.');
+    state.cards = normalizeCards(state.cards); state.history = normalizeHistory(state.history); state.plans = normalizePlans(state.plans); save(); resetTimer(); renderAll(); toast('Backup restaurado com sucesso.');
   } catch (err) { toast('Não foi possível importar: arquivo inválido ou incompatível.'); }
 });
 
