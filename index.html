@@ -937,6 +937,7 @@ $('planForm').addEventListener('submit', e => {
 });
 /* ---------- Aprendum Academy ---------- */
 const academyAnswers = {};
+const academyOpenModules = new Set();
 function renderAcademy() {
   const completed = new Set(state.academy.completed);
   const total = ACADEMY_TRACKS.reduce((sum, track) => sum + track.modules.length, 0);
@@ -952,7 +953,7 @@ function renderAcademy() {
           h('button', { class: 'btn ghost small academy-option', type: 'button', 'aria-pressed': String(selected === choiceIndex), onclick: () => checkAcademyAnswer(module.id, choiceIndex) }, String.fromCharCode(65 + choiceIndex) + ') ' + choice))),
         selected == null ? null : h('p', { class: 'academy-feedback ' + (selected === lesson.answer ? 'correct' : 'incorrect'), role: 'status' },
           (selected === lesson.answer ? 'Correto! ' : 'Ainda não. ') + lesson.explanation));
-      const lessonPanel = h('details', { class: 'academy-lesson' },
+      const lessonPanel = h('details', { class: 'academy-lesson', open: academyOpenModules.has(module.id), ontoggle: e => { if (e.currentTarget.open) academyOpenModules.add(module.id); else academyOpenModules.delete(module.id); } },
         h('summary', {}, 'Abrir aula, exemplo e desafio'),
         h('div', { class: 'academy-lesson-body' }, h('p', {}, lesson.lesson), h('strong', {}, 'Exemplo'),
           h('pre', { class: 'academy-code' }, h('code', {}, lesson.example)), challenge));
