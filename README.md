@@ -11,6 +11,7 @@ Aprendum é um espaço pessoal de aprendizagem e produtividade, feito para ajuda
 - **Evolução semanal:** minutos de foco, sessões concluídas, cartões revisados, atividade por dia e sequência de dias ativos.
 - **Plano de estudos:** metas com sessões semanais, duração por sessão, cronograma automático e progresso por tarefas concluídas.
 - **Aprendum Academy:** trilhas guiadas de lógica de programação, fundamentos da Web e Git, com módulos, exercícios práticos e progresso salvo localmente.
+- **Jornada Full Stack:** quatro projetos progressivos — site responsivo, CRUD JavaScript, API REST e produto integrado — com checklist, stack sugerida, entregáveis e critérios de conclusão.
 - **Flashcards:** baralhos próprios, navegação e edição de cartões.
 - **Revisão inteligente:** repetição espaçada com avaliações *Errei*, *Difícil*, *Lembrei* e *Fácil*.
 - **Foco:** temporizador Pomodoro de 25 minutos, com modo de demonstração.
@@ -32,7 +33,7 @@ Abra http://localhost:8080.
 
 ## Dados e privacidade
 
-A versão atual é local-first: tarefas, planos de estudo, flashcards, preferências, progresso dos módulos da Academy, estatísticas do dia e histórico de atividade (até 365 dias) ficam no armazenamento do navegador (`localStorage`). Os planos geram tarefas datadas que podem ser concluídas ou reorganizadas na aba Tarefas. O histórico registra sessões de foco concluídas, revisões de cartões e tarefas concluídas. Não há conta, API, sincronização entre dispositivos ou banco de dados nesta versão. Use **Baixar backup** regularmente para manter uma cópia dos seus dados.
+A versão atual é local-first: tarefas, planos de estudo, flashcards, preferências, progresso dos módulos da Academy e das etapas da Jornada Full Stack, estatísticas do dia e histórico de atividade (até 365 dias) ficam no armazenamento do navegador (`localStorage`). Os planos geram tarefas datadas que podem ser concluídas ou reorganizadas na aba Tarefas. O histórico registra sessões de foco concluídas, revisões de cartões e tarefas concluídas. Não há conta, API, sincronização entre dispositivos ou banco de dados nesta versão. Use **Baixar backup** regularmente para manter uma cópia dos seus dados.
 
 A chave de armazenamento legada `studysaver:v1` foi preservada para que os dados existentes continuem disponíveis após a atualização.
 
