@@ -794,6 +794,7 @@ function renderTasks(focusId) {
   });
   if (focusId) { const el = ul.querySelector(`.chk[data-id="${focusId}"]`); if (el) el.focus(); }
   renderDaily();
+  renderPlans();
 }
 function toggleTask(id, fromTop) {
   const x = state.tasks.find(t => t.id === id); if (!x) return;
