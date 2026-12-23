@@ -724,6 +724,7 @@ const isFlipped = () => $('card').classList.contains('flipped');
 function paintCard() {
   const c = curCard(), has = !!c;
   $('cardArea').hidden = !has; $('cardEmpty').hidden = has;
+  $('cardEmpty').textContent = state.prefs.reviewOnly ? 'Você está em dia! Nenhum cartão precisa de revisão agora.' : 'Nenhum cartão neste baralho.';
   const due = state.cards.filter(x => !x.nextReview || x.nextReview <= todayISO()).length;
   $('reviewSummary').textContent = has ? `Revisão ${view.idx + 1} de ${view.order.length} · ${due} cartão(ões) aguardando revisão · Próxima: ${c.nextReview === todayISO() ? 'hoje' : c.nextReview}` : `${due} cartão(ões) aguardando revisão. Adicione cartões ou desligue o filtro de revisão.`;
   $('ratingRow').hidden = !has;
@@ -753,9 +754,13 @@ function rateCard(rating) {
   c.interval = intervals[rating]; c.repetitions = rating === 'again' ? 0 : c.repetitions + 1;
   c.ease = Math.min(3.5, Math.max(1.3, c.ease + (rating === 'easy' ? .15 : rating === 'hard' ? -.15 : rating === 'again' ? -.25 : 0)));
   c.nextReview = add(c.interval); save();
-  if (state.prefs.reviewOnly) { renderCards(); if (!view.order.length) toast('Revisão concluída! Você está em dia.'); }
-  else { go(1); paintCard(); }
-  toast(`Cartão agendado para ${c.interval === 1 ? 'amanhã' : `daqui a ${c.interval} dias`}.`);
+  if (state.prefs.reviewOnly) {
+    renderCards();
+    toast(!view.order.length ? 'Revisão concluída! Você está em dia.' : `Próxima revisão em ${c.interval === 1 ? 'amanhã' : `${c.interval} dias`}.`);
+  } else {
+    go(1); paintCard();
+    toast(`Cartão agendado para ${c.interval === 1 ? 'amanhã' : `daqui a ${c.interval} dias`}.`);
+  }
 }
 $('ratingRow').addEventListener('click', e => { const b = e.target.closest('[data-rating]'); if (b) rateCard(b.dataset.rating); });
 $('card').addEventListener('click', () => setFlipped(!isFlipped()));
