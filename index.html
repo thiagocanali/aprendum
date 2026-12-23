@@ -213,6 +213,22 @@ footer{margin-top:22px;text-align:center;font-size:.84rem;color:var(--muted);dis
   .mact .btn{width:100%}
   footer .btn{width:100%}
 }
+.weekly{padding:20px;margin-bottom:18px}
+.weekly-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.weekly-head h2{margin-bottom:2px}
+.streak{flex:none;padding:6px 10px;border:2px solid var(--edge);border-radius:8px;background:var(--back);font-size:.78rem;font-weight:900}
+.weekly-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.weekly-stats .stat{text-align:center}
+.weekly-stats .stat b{font-size:1.45rem}
+.week-chart{height:132px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;padding:8px 4px 0;border-bottom:2px solid var(--edge)}
+.week-day{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;min-width:0}
+.week-bar-wrap{height:94px;width:min(28px,100%);display:flex;align-items:flex-end;background:var(--paper);border:1px solid var(--edge);border-radius:5px 5px 0 0;overflow:hidden}
+.week-bar{width:100%;min-height:0;background:var(--go);border-radius:3px 3px 0 0;transition:height .25s}
+.week-day.today .week-bar{background:var(--accent)}
+.week-day span{font-size:.72rem;color:var(--muted);font-weight:800;text-transform:capitalize}
+.week-foot{margin-top:12px}
+@media(max-width:620px){.weekly{padding:16px 14px}.weekly-head{flex-wrap:wrap}.weekly-stats{gap:6px}.weekly-stats .stat{padding:8px 4px}.weekly-stats .stat b{font-size:1.2rem}.weekly-stats .stat span{font-size:.64rem}.week-chart{gap:5px}}
+
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
 
 .head-actions{display:flex;align-items:center;gap:8px;flex:none}
@@ -260,6 +276,20 @@ footer{margin-top:22px;text-align:center;font-size:.84rem;color:var(--muted);dis
     <h2 id="top3Title">As 3 principais prioridades de hoje</h2>
     <p class="small-note" id="top3Note">Tarefas pendentes: atrasadas e de hoje primeiro, depois por prioridade e data de entrega.</p>
     <ol class="toplist" id="top3List"></ol>
+  </section>
+
+  <section class="glass weekly" aria-labelledby="weeklyTitle">
+    <div class="weekly-head">
+      <div><h2 id="weeklyTitle">Sua evolução</h2><p class="small-note">Atividade dos últimos sete dias, salva neste dispositivo.</p></div>
+      <span class="streak" id="studyStreak">0 dias seguidos</span>
+    </div>
+    <div class="weekly-stats">
+      <div class="stat"><b id="weekMinutes">0</b><span>minutos de foco</span></div>
+      <div class="stat"><b id="weekSessions">0</b><span>sessões concluídas</span></div>
+      <div class="stat"><b id="weekCards">0</b><span>cartões revisados</span></div>
+    </div>
+    <div class="week-chart" id="weekChart" role="img" aria-label="Atividade diária nos últimos sete dias"></div>
+    <p class="small-note week-foot" id="weekInsight">Cada sessão conta. Continue construindo consistência.</p>
   </section>
 
   <nav class="glass tabs" role="tablist" aria-label="Seções" id="tabs">
@@ -455,6 +485,7 @@ function seed(prefs) {
       card('Estruturas de Dados', 'Por que balancear uma árvore binária de busca?', 'Sem balanceamento ela pode degenerar em uma lista (O(n)). Balanceada, mantém altura O(log n) e buscas em O(log n).')
     ],
     focus: { date: todayISO(), sessions: 1, minutes: 25 },
+    history: {},
     prefs: Object.assign({ theme: dark ? 'dark' : 'light', demo: false, tab: 'tasks', cat: 'all', status: 'all', sort: 'due', deck: 'all', search: '', reviewOnly: false }, prefs || {})
   };
 }
@@ -482,6 +513,23 @@ function normalizeCards(cards) {
     nextReview: isISO(c.nextReview) ? c.nextReview : todayISO() }));
 }
 state.cards = normalizeCards(state.cards);
+function normalizeHistory(history) {
+  if (!history || typeof history !== 'object' || Array.isArray(history)) return {};
+  const clean = {};
+  Object.entries(history).forEach(([day, value]) => {
+    if (!isISO(day) || !value || typeof value !== 'object' || Array.isArray(value)) return;
+    clean[day] = {
+      focusSessions: Math.max(0, Number(value.focusSessions) || 0),
+      focusMinutes: Math.max(0, Number(value.focusMinutes) || 0),
+      cardsReviewed: Math.max(0, Number(value.cardsReviewed) || 0)
+    };
+  });
+  return clean;
+}
+state.history = normalizeHistory(state.history);
+if (state.focus && state.focus.date && (state.focus.sessions || state.focus.minutes) && !state.history[state.focus.date]) {
+  state.history[state.focus.date] = { focusSessions: Number(state.focus.sessions) || 0, focusMinutes: Number(state.focus.minutes) || 0, cardsReviewed: 0 };
+}
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(state)); }
   catch (e) { if (storageOk) { storageOk = false; toast('Armazenamento indisponível: as alterações não serão salvas.'); } }
@@ -491,6 +539,14 @@ save();
 function focusToday() {
   if (state.focus.date !== todayISO()) { state.focus = { date: todayISO(), sessions: 0, minutes: 0 }; save(); }
   return state.focus;
+}
+function recordActivity(field, amount = 1) {
+  const date = todayISO();
+  if (!state.history[date] || typeof state.history[date] !== 'object') state.history[date] = { focusSessions: 0, focusMinutes: 0, cardsReviewed: 0 };
+  state.history[date][field] = Math.max(0, Number(state.history[date][field]) || 0) + amount;
+  const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 365);
+  const minDate = toISO(cutoff);
+  Object.keys(state.history).forEach(day => { if (!isISO(day) || day < minDate) delete state.history[day]; });
 }
 
 /* ---------- toast e modal ---------- */
@@ -572,6 +628,45 @@ function renderDaily() {
   $('goalBar').setAttribute('aria-valuenow', g);
   $('fSessions').textContent = f.sessions; $('fMinutes').textContent = f.minutes;
   renderTop3();
+  renderWeekly();
+}
+
+function renderWeekly() {
+  const now = new Date();
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6 + i);
+    const key = toISO(date);
+    const dayHistory = state.history[key] || {};
+    const tasks = state.tasks.filter(t => t.done && t.doneAt === key).length;
+    return { key, label: date.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', ''), minutes: Number(dayHistory.focusMinutes) || 0,
+      sessions: Number(dayHistory.focusSessions) || 0, cards: Number(dayHistory.cardsReviewed) || 0, tasks, today: i === 6 };
+  });
+  const totals = days.reduce((a, d) => ({ minutes: a.minutes + d.minutes, sessions: a.sessions + d.sessions, cards: a.cards + d.cards }), { minutes: 0, sessions: 0, cards: 0 });
+  $('weekMinutes').textContent = totals.minutes;
+  $('weekSessions').textContent = totals.sessions;
+  $('weekCards').textContent = totals.cards;
+  const activeOn = key => {
+    const dayHistory = state.history[key] || {};
+    return !!(Number(dayHistory.focusMinutes) || Number(dayHistory.focusSessions) || Number(dayHistory.cardsReviewed) ||
+      state.tasks.some(t => t.done && t.doneAt === key));
+  };
+  let streak = 0;
+  const firstDay = activeOn(todayISO()) ? 0 : 1;
+  for (let offset = firstDay; offset < 365; offset++) {
+    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
+    if (activeOn(toISO(date))) streak++;
+    else break;
+  }
+  $('studyStreak').textContent = streak + (streak === 1 ? ' dia seguido' : ' dias seguidos');
+  const peak = Math.max(1, ...days.map(d => d.minutes));
+  $('weekChart').replaceChildren(...days.map(d => {
+    const bar = h('div', { class: 'week-bar-wrap' }, h('div', { class: 'week-bar', style: 'height:' + (d.minutes ? Math.max(5, d.minutes / peak * 100) : 0) + '%' }));
+    return h('div', { class: 'week-day' + (d.today ? ' today' : ''), title: d.key + ': ' + d.minutes + ' min de foco, ' + d.cards + ' cartões, ' + d.tasks + ' tarefas' }, bar, h('span', {}, d.label));
+  }));
+  $('weekChart').setAttribute('aria-label', days.map(d => d.key + ': ' + d.minutes + ' minutos de foco').join('; '));
+  $('weekInsight').textContent = totals.minutes
+    ? 'Você acumulou ' + totals.minutes + ' minutos de foco nesta semana. ' + totals.sessions + ' sessões concluídas e ' + totals.cards + ' cartões revisados.'
+    : 'Sua semana começa com uma página em branco. Faça uma sessão de foco ou revise alguns cartões para registrar seu progresso.';
 }
 
 /* ---------- 3 principais prioridades ---------- */
@@ -753,7 +848,7 @@ function rateCard(rating) {
   const intervals = { again: 1, hard: Math.max(1, Math.round(c.interval * 1.2) || 1), good: c.interval ? Math.max(3, Math.round(c.interval * c.ease)) : 3, easy: c.interval ? Math.max(7, Math.round(c.interval * (c.ease + 1))) : 7 };
   c.interval = intervals[rating]; c.repetitions = rating === 'again' ? 0 : c.repetitions + 1;
   c.ease = Math.min(3.5, Math.max(1.3, c.ease + (rating === 'easy' ? .15 : rating === 'hard' ? -.15 : rating === 'again' ? -.25 : 0)));
-  c.nextReview = add(c.interval); save();
+  c.nextReview = add(c.interval); recordActivity('cardsReviewed'); save();
   if (state.prefs.reviewOnly) {
     renderCards();
     toast(!view.order.length ? 'Revisão concluída! Você está em dia.' : `Próxima revisão em ${c.interval === 1 ? 'amanhã' : `${c.interval} dias`}.`);
@@ -828,7 +923,7 @@ function finishTimer() {
   const demo = state.prefs.demo;
   resetTimer('Sessão concluída! Faça uma pausa.'); beep();
   if (demo) toast('Demonstração concluída (não conta no progresso).');
-  else { const f = focusToday(); f.sessions++; f.minutes += 25; save(); renderDaily(); toast('Sessão de foco concluída! +25 min'); }
+  else { const f = focusToday(); f.sessions++; f.minutes += 25; recordActivity('focusSessions'); recordActivity('focusMinutes', 25); save(); renderDaily(); toast('Sessão de foco concluída! +25 min'); }
 }
 $('startBtn').addEventListener('click', () => {
   try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch (e) {}
@@ -910,7 +1005,7 @@ $('backupFile').addEventListener('change', async e => {
     if (!safeTasks || !safeCards) throw new Error('Dados inconsistentes');
     if (!confirm(`Importar ${incoming.tasks.length} tarefa(s) e ${incoming.cards.length} flashcard(s)? Os dados atuais serão substituídos.`)) return;
     const defaults = seed(); state = { ...defaults, ...incoming, prefs: { ...defaults.prefs, ...(incoming.prefs || {}) }, focus: incoming.focus || defaults.focus };
-    state.cards = normalizeCards(state.cards); save(); resetTimer(); renderAll(); toast('Backup restaurado com sucesso.');
+    state.cards = normalizeCards(state.cards); state.history = normalizeHistory(state.history); save(); resetTimer(); renderAll(); toast('Backup restaurado com sucesso.');
   } catch (err) { toast('Não foi possível importar: arquivo inválido ou incompatível.'); }
 });
 
