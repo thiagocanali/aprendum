@@ -699,7 +699,7 @@ function renderPlans() {
   list.replaceChildren();
   if (!state.plans.length) { list.append(h('p', { class: 'empty' }, 'Crie seu primeiro plano e deixe o Aprendum distribuir as sessões por você.')); return; }
   state.plans.slice().sort((a, b) => Number(a.archived) - Number(b.archived) || b.created - a.created).forEach(plan => {
-    const linked = state.tasks.filter(t => t.studyPlanId === plan.id), done = linked.filter(t => t.done).length, total = linked.length, pct = total ? Math.round(done / total * 100) : 0;
+    const linked = state.tasks.filter(t => plan.taskIds.includes(t.id)), done = linked.filter(t => t.done).length, total = plan.taskIds.length, pct = total ? Math.round(done / total * 100) : 0;
     const end = new Date(plan.startDate + 'T12:00:00'); end.setDate(end.getDate() + plan.weeks * 7 - 1);
     const period = new Date(plan.startDate + 'T12:00:00').toLocaleDateString('pt-BR') + ' – ' + end.toLocaleDateString('pt-BR');
     list.append(h('article', { class: 'plan-card' + (plan.archived ? ' plan-archived' : '') },
