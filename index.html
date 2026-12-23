@@ -223,7 +223,7 @@ footer{margin-top:22px;text-align:center;font-size:.84rem;color:var(--muted);dis
 .review-switch{justify-content:center;flex-wrap:wrap;font-size:.9rem;color:var(--muted)}
 .footer-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .footnote{font-size:.75rem;opacity:.75}
-@media(max-width:620px){.head-actions{width:100%}.head-actions .btn{flex:1}.task-search{min-width:0;width:100%}.rating-row{display:grid;grid-template-columns:1fr 1fr;width:100%}.rating-row .btn{width:100%}.footer-actions{width:100%;display:grid;grid-template-columns:1fr 1fr}.footer-actions .btn{width:100%}}
+@media(max-width:620px){.head-actions{width:100%}.head-actions .btn{flex:1;width:auto}.task-search{min-width:0;width:100%}.rating-row{display:grid;grid-template-columns:1fr 1fr;width:100%}.rating-row .btn{width:100%}.footer-actions{width:100%;display:grid;grid-template-columns:1fr 1fr}.footer-actions .btn{width:100%}}
 </style>
 </head>
 <body>
@@ -394,7 +394,7 @@ const dayDiff = iso => {
   return Math.round((new Date(y, m - 1, d) - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 86400000);
 };
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
-const isISO = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
+const isISO = s => { if (!/^\d{4}-\d{2}-\d{2}$/.test(s || '')) return false; const [y, m, d] = s.split('-').map(Number); const date = new Date(y, m - 1, d); return date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d; };
 
 function h(tag, attrs, ...kids) {
   const e = document.createElement(tag);
@@ -900,8 +900,8 @@ $('backupFile').addEventListener('change', async e => {
   try {
     const parsed = JSON.parse(await file.text()); const incoming = parsed && parsed.data ? parsed.data : parsed;
     if (!incoming || !Array.isArray(incoming.tasks) || !Array.isArray(incoming.cards) || incoming.tasks.length > 5000 || incoming.cards.length > 5000) throw new Error('Formato inválido');
-    const safeTasks = incoming.tasks.every(x => x && typeof x.title === 'string' && typeof x.id === 'string' && isISO(x.due));
-    const safeCards = incoming.cards.every(x => x && typeof x.front === 'string' && typeof x.back === 'string' && typeof x.deck === 'string');
+    const safeTasks = incoming.tasks.every(x => x && typeof x.title === 'string' && typeof x.id === 'string' && isISO(x.due) && CATS.includes(x.cat) && Object.prototype.hasOwnProperty.call(PRIOS, x.prio) && typeof x.done === 'boolean');
+    const safeCards = incoming.cards.every(x => x && typeof x.front === 'string' && typeof x.back === 'string' && typeof x.deck === 'string' && x.front.length <= 500 && x.back.length <= 500 && x.deck.length <= 40);
     if (!safeTasks || !safeCards) throw new Error('Dados inconsistentes');
     if (!confirm(`Importar ${incoming.tasks.length} tarefa(s) e ${incoming.cards.length} flashcard(s)? Os dados atuais serão substituídos.`)) return;
     const defaults = seed(); state = { ...defaults, ...incoming, prefs: { ...defaults.prefs, ...(incoming.prefs || {}) }, focus: incoming.focus || defaults.focus };
