@@ -213,7 +213,8 @@ footer{margin-top:22px;text-align:center;font-size:.84rem;color:var(--muted);dis
   .mact .btn{width:100%}
   footer .btn{width:100%}
 }
-.planner{padding:20px;margin-bottom:18px}.planner-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}.planner-form{display:grid;grid-template-columns:minmax(180px,2fr) repeat(3,minmax(90px,1fr)) auto;gap:10px;align-items:end;padding-bottom:16px;border-bottom:2px dashed var(--edge)}.plan-list{display:grid;gap:10px;margin-top:14px}.plan-card{padding:14px;border:2px solid var(--edge);border-radius:8px;background:var(--paper)}.plan-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.plan-title{font-weight:800;overflow-wrap:anywhere}.plan-meta{font-size:.8rem;color:var(--muted);margin-top:3px}.plan-progress{height:10px;border:1.5px solid var(--edge);background:var(--surface);border-radius:4px;overflow:hidden;margin:10px 0 5px}.plan-progress i{display:block;height:100%;background:var(--go)}.plan-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.plan-archived{opacity:.7}@media(max-width:760px){.planner-form{grid-template-columns:1fr 1fr}.planner-form>div:first-child{grid-column:1/-1}.planner-form .btn{grid-column:1/-1}}@media(max-width:620px){.planner{padding:16px 14px}.planner-head{flex-wrap:wrap}.plan-top{flex-direction:column}.plan-actions .btn{flex:1}.planner-form{gap:10px}}.weekly{padding:20px;margin-bottom:18px}
+.planner{padding:20px;margin-bottom:18px}.planner-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}.planner-form{display:grid;grid-template-columns:minmax(180px,2fr) repeat(3,minmax(90px,1fr)) auto;gap:10px;align-items:end;padding-bottom:16px;border-bottom:2px dashed var(--edge)}.plan-list{display:grid;gap:10px;margin-top:14px}.plan-card{padding:14px;border:2px solid var(--edge);border-radius:8px;background:var(--paper)}.plan-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.plan-title{font-weight:800;overflow-wrap:anywhere}.plan-meta{font-size:.8rem;color:var(--muted);margin-top:3px}.plan-progress{height:10px;border:1.5px solid var(--edge);background:var(--surface);border-radius:4px;overflow:hidden;margin:10px 0 5px}.plan-progress i{display:block;height:100%;background:var(--go)}.plan-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.plan-archived{opacity:.7}@media(max-width:760px){.planner-form{grid-template-columns:1fr 1fr}.planner-form>div:first-child{grid-column:1/-1}.planner-form .btn{grid-column:1/-1}}@media(max-width:620px){.planner{padding:16px 14px}.planner-head{flex-wrap:wrap}.plan-top{flex-direction:column}.plan-actions .btn{flex:1}.planner-form{gap:10px}}.academy{padding:20px;margin-bottom:18px}.academy-head{display:flex;justify-content:space-between;gap:12px;margin-bottom:14px}.academy-summary{font-size:.8rem;font-weight:900;color:var(--muted)}.academy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.academy-track{border:2px solid var(--edge);border-radius:9px;background:var(--paper);padding:14px}.academy-track h3{font-family:var(--serif);font-size:1.12rem;margin:0 0 4px}.academy-track>p,.academy-module p{font-size:.84rem;color:var(--muted);margin:4px 0 8px}.academy-progress{height:9px;border:1.5px solid var(--edge);background:var(--surface);border-radius:4px;overflow:hidden;margin:8px 0 4px}.academy-progress i{display:block;height:100%;background:var(--go)}.academy-modules{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:9px}.academy-module{padding:10px;border:1.5px solid var(--edge);border-radius:7px;background:var(--surface)}.academy-module.done{opacity:.72}.academy-module.done strong{text-decoration:line-through}.academy-practice{font-size:.8rem;margin:0 0 8px}.academy-module .btn{width:100%}.academy-note{margin:12px 0 0;font-size:.82rem;color:var(--muted)}@media(max-width:620px){.academy{padding:16px 14px}.academy-head{flex-wrap:wrap}.academy-grid{grid-template-columns:1fr}}
+.weekly{padding:20px;margin-bottom:18px}
 .weekly-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .weekly-head h2{margin-bottom:2px}
 .streak{flex:none;padding:6px 10px;border:2px solid var(--edge);border-radius:8px;background:var(--back);font-size:.78rem;font-weight:900}
@@ -308,6 +309,7 @@ footer{margin-top:22px;text-align:center;font-size:.84rem;color:var(--muted);dis
     <button class="tab" role="tab" id="tab-tasks" data-tab="tasks" aria-controls="panel-tasks" type="button">Tarefas</button>
     <button class="tab" role="tab" id="tab-cards" data-tab="cards" aria-controls="panel-cards" type="button">Flashcards</button>
     <button class="tab" role="tab" id="tab-focus" data-tab="focus" aria-controls="panel-focus" type="button">Foco</button>
+    <button class="tab" role="tab" id="tab-academy" data-tab="academy" aria-controls="panel-academy" type="button">Academy</button>
   </nav>
 
   <main>
@@ -392,6 +394,13 @@ footer{margin-top:22px;text-align:center;font-size:.84rem;color:var(--muted);dis
         <p class="small-note">A demonstração não conta no progresso diário.</p>
       </div>
     </section>
+
+    <!-- ACADEMY -->
+    <section class="glass panel academy" id="panel-academy" role="tabpanel" aria-labelledby="tab-academy" hidden>
+      <div class="academy-head"><div><h2>Aprendum Academy</h2><p class="small-note">Trilhas práticas para aprender por etapas, aplicar e acompanhar sua evolução.</p></div><span class="academy-summary" id="academySummary">0 de 14 módulos</span></div>
+      <div class="academy-grid" id="academyTracks"></div>
+      <p class="academy-note">Seu progresso fica salvo apenas neste navegador e acompanha o backup completo do Aprendum.</p>
+    </section>
   </main>
 
   <footer>
@@ -456,6 +465,28 @@ function h(tag, attrs, ...kids) {
 /* ---------- constantes ---------- */
 const KEY = 'studysaver:v1';
 const CATS = ['Trabalho', 'Estudos'];
+const ACADEMY_TRACKS = [
+  { id: 'logic', title: 'Lógica de programação', level: 'Fundamentos', description: 'Construa a base para resolver problemas com clareza.', modules: [
+    { id: 'logic-problem', title: 'Decomposição de problemas', detail: 'Quebre um problema grande em partes menores, identifique entradas, saídas e regras.', practice: 'Descreva os passos para validar a senha de um usuário.' },
+    { id: 'logic-variables', title: 'Variáveis e tipos', detail: 'Entenda valores, tipos primitivos, conversões e quando cada estrutura faz sentido.', practice: 'Modele nome, idade, ativo e saldo usando tipos adequados.' },
+    { id: 'logic-conditions', title: 'Condições e decisões', detail: 'Use if/else e operadores lógicos para representar regras de negócio.', practice: 'Classifique uma nota como aprovado, recuperação ou reprovado.' },
+    { id: 'logic-loops', title: 'Repetições', detail: 'Aplique for, while e iteração de coleções sem criar loops infinitos.', practice: 'Some os números de 1 a 100 e explique a condição de parada.' },
+    { id: 'logic-functions', title: 'Funções e testes', detail: 'Separe responsabilidades, defina parâmetros e retornos e teste casos-limite.', practice: 'Implemente uma função de desconto e teste valores zero, negativo e válido.' }
+  ] },
+  { id: 'web', title: 'Fundamentos da Web', level: 'Desenvolvimento', description: 'Entenda como navegador, interface e servidor trabalham juntos.', modules: [
+    { id: 'web-html', title: 'HTML semântico', detail: 'Estruture páginas com títulos, formulários, landmarks e elementos acessíveis.', practice: 'Monte uma página de perfil usando header, main, section e footer.' },
+    { id: 'web-css', title: 'CSS e responsividade', detail: 'Trabalhe com cascade, box model, Flexbox, Grid e media queries.', practice: 'Adapte um cartão de conteúdo para telas de celular e desktop.' },
+    { id: 'web-js', title: 'JavaScript no navegador', detail: 'Manipule o DOM, eventos, estado local e validação de formulários.', practice: 'Crie uma lista de tarefas que permita adicionar e concluir itens.' },
+    { id: 'web-http', title: 'HTTP e APIs', detail: 'Compreenda métodos, status codes, JSON, headers e requisições assíncronas.', practice: 'Desenhe os endpoints REST para um cadastro simples de livros.' },
+    { id: 'web-security', title: 'Segurança essencial', detail: 'Conheça validação no servidor, XSS, armazenamento seguro e princípio do menor privilégio.', practice: 'Liste quais dados nunca devem ser confiados apenas à validação do front-end.' }
+  ] },
+  { id: 'git', title: 'Git e colaboração', level: 'Ferramentas', description: 'Organize mudanças e colabore com segurança em projetos.', modules: [
+    { id: 'git-basics', title: 'Repositório e commits', detail: 'Entenda working tree, staging, commits e histórico.', practice: 'Crie um repositório e faça dois commits pequenos e descritivos.' },
+    { id: 'git-branch', title: 'Branches e integração', detail: 'Trabalhe em branches isoladas e integre mudanças por pull requests.', practice: 'Crie uma branch de feature e abra um PR para revisão.' },
+    { id: 'git-conflict', title: 'Conflitos e recuperação', detail: 'Resolva conflitos com atenção e use diff, log e restore para investigar mudanças.', practice: 'Simule uma alteração concorrente e resolva o conflito mantendo ambas as intenções.' },
+    { id: 'git-review', title: 'Revisão e qualidade', detail: 'Faça PRs pequenos, descreva evidências e valide antes de integrar.', practice: 'Revise um PR verificando escopo, testes, segurança e documentação.' }
+  ] }
+];
 const PRIOS = { alta: { label: 'Alta', rank: 3 }, media: { label: 'Média', rank: 2 }, baixa: { label: 'Baixa', rank: 1 } };
 const FOCUS_GOAL = 4;
 const RING_DAILY = 2 * Math.PI * 50;
@@ -499,6 +530,7 @@ function seed(prefs) {
     focus: { date: todayISO(), sessions: 1, minutes: 25 },
     history: {},
     plans: [],
+    academy: { completed: [] },
     prefs: Object.assign({ theme: dark ? 'dark' : 'light', demo: false, tab: 'tasks', cat: 'all', status: 'all', sort: 'due', deck: 'all', search: '', reviewOnly: false }, prefs || {})
   };
 }
@@ -520,6 +552,12 @@ function load() {
 }
 let state = load();
 state.plans = normalizePlans(state.plans);
+state.academy = normalizeAcademy(state.academy);
+function normalizeAcademy(academy) {
+  const completed = academy && Array.isArray(academy.completed) ? academy.completed : [];
+  const allowed = new Set(ACADEMY_TRACKS.flatMap(track => track.modules.map(module => module.id)));
+  return { completed: [...new Set(completed.filter(id => typeof id === 'string' && allowed.has(id)))].slice(0, 100) };
+}
 function normalizePlans(plans) {
   if (!Array.isArray(plans)) return [];
   return plans.filter(p => p && typeof p.id === 'string' && typeof p.title === 'string' && p.title.length <= 90).slice(0, 100).map(p => ({
@@ -727,6 +765,37 @@ $('planForm').addEventListener('submit', e => {
   }
   state.plans.push(plan); save(); $('planTitle').value = ''; renderPlans(); renderTasks(); toast(total + ' sessões adicionadas às suas tarefas.');
 });
+/* ---------- Aprendum Academy ---------- */
+function renderAcademy() {
+  const completed = new Set(state.academy.completed);
+  const total = ACADEMY_TRACKS.reduce((sum, track) => sum + track.modules.length, 0);
+  $('academySummary').textContent = completed.size + ' de ' + total + ' módulos concluídos';
+  const grid = $('academyTracks'); grid.replaceChildren();
+  ACADEMY_TRACKS.forEach(track => {
+    const count = track.modules.filter(module => completed.has(module.id)).length;
+    const modules = track.modules.map((module, index) => {
+      const isDone = completed.has(module.id);
+      return h('li', { class: 'academy-module' + (isDone ? ' done' : '') },
+        h('strong', {}, (index + 1) + '. ' + module.title),
+        h('p', {}, module.detail),
+        h('div', { class: 'academy-practice' }, h('b', {}, 'Prática: '), module.practice),
+        h('button', { class: 'btn ' + (isDone ? 'ghost' : 'green') + ' small', type: 'button', 'aria-pressed': String(isDone), onclick: () => toggleAcademyModule(module.id) }, isDone ? 'Reabrir módulo' : 'Marcar como concluído'));
+    });
+    grid.append(h('article', { class: 'academy-track' },
+      h('span', { class: 'chip Estudos' }, track.level),
+      h('h3', {}, track.title), h('p', {}, track.description),
+      h('div', { class: 'academy-progress', role: 'progressbar', 'aria-label': 'Progresso da trilha ' + track.title, 'aria-valuemin': '0', 'aria-valuemax': String(track.modules.length), 'aria-valuenow': String(count) }, h('i', { style: 'width:' + Math.round(count / track.modules.length * 100) + '%' })),
+      h('div', { class: 'plan-meta' }, count + ' de ' + track.modules.length + ' módulos · ' + Math.round(count / track.modules.length * 100) + '%'),
+      h('ol', { class: 'academy-modules' }, ...modules)));
+  });
+}
+function toggleAcademyModule(moduleId) {
+  const completed = new Set(state.academy.completed);
+  if (completed.has(moduleId)) completed.delete(moduleId); else completed.add(moduleId);
+  state.academy.completed = [...completed]; save(); renderAcademy();
+  toast(completed.has(moduleId) ? 'Módulo concluído. Continue avançando!' : 'Módulo reaberto.');
+}
+
 /* ---------- 3 principais prioridades ---------- */
 function topTasks() {
   const t = todayISO();
@@ -1034,9 +1103,9 @@ function renderAll() {
   $('taskSearch').value = state.prefs.search || '';
   $('reviewOnly').checked = !!state.prefs.reviewOnly;
   $('aDue').value = todayISO();
-  renderTasks(); renderCards(); renderPlans();
+  renderTasks(); renderCards(); renderPlans(); renderAcademy();
   if (!T.running) resetTimer();
-  showTab(['tasks', 'cards', 'focus'].includes(state.prefs.tab) ? state.prefs.tab : 'tasks');
+  showTab(['tasks', 'cards', 'focus', 'academy'].includes(state.prefs.tab) ? state.prefs.tab : 'tasks');
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderTasks(); $('aDue').value = $('aDue').value || todayISO(); } });
 if (!storageOk) toast('Armazenamento indisponível: as alterações não serão salvas.');
@@ -1065,7 +1134,7 @@ $('backupFile').addEventListener('change', async e => {
     if (!safeTasks || !safeCards || !safePlans) throw new Error('Dados inconsistentes');
     if (!confirm(`Importar ${incoming.tasks.length} tarefa(s) e ${incoming.cards.length} flashcard(s)? Os dados atuais serão substituídos.`)) return;
     const defaults = seed(); state = { ...defaults, ...incoming, prefs: { ...defaults.prefs, ...(incoming.prefs || {}) }, focus: incoming.focus || defaults.focus };
-    state.cards = normalizeCards(state.cards); state.history = normalizeHistory(state.history); state.plans = normalizePlans(state.plans); save(); resetTimer(); renderAll(); toast('Backup restaurado com sucesso.');
+    state.cards = normalizeCards(state.cards); state.history = normalizeHistory(state.history); state.plans = normalizePlans(state.plans); state.academy = normalizeAcademy(state.academy); save(); resetTimer(); renderAll(); toast('Backup restaurado com sucesso.');
   } catch (err) { toast('Não foi possível importar: arquivo inválido ou incompatível.'); }
 });
 
