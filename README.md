@@ -1,0 +1,38 @@
+# Aprendum
+
+**Aprenda no seu ritmo. Conquiste o seu futuro.**
+
+Aprendum é um espaço pessoal de aprendizagem e produtividade, feito para ajudar a transformar objetivos em prática consistente.
+
+## Funcionalidades
+
+- **Planejamento:** tarefas com categoria, prioridade, prazo, filtros e busca.
+- **Visão diária:** progresso, tarefas atrasadas e três prioridades sugeridas.
+- **Flashcards:** baralhos próprios, navegação e edição de cartões.
+- **Revisão inteligente:** repetição espaçada com avaliações *Errei*, *Difícil*, *Lembrei* e *Fácil*.
+- **Foco:** temporizador Pomodoro de 25 minutos, com modo de demonstração.
+- **Dados portáteis:** exportação CSV de tarefas e backup/restauração JSON de toda a aplicação.
+- **Personalização:** tema claro/escuro e preferências salvas.
+- **PWA:** instalável e com shell offline para uso sem conexão após o primeiro carregamento.
+
+## Executar localmente
+
+Não há build ou dependências. Basta servir a pasta por HTTP:
+
+```bash
+python -m http.server 8080
+```
+
+Abra http://localhost:8080.
+
+> O Service Worker e a instalação PWA exigem localhost ou HTTPS.
+
+## Dados e privacidade
+
+A versão atual é local-first: tarefas, flashcards, preferências e estatísticas ficam no armazenamento do navegador (`localStorage`). Não há conta, API, sincronização entre dispositivos ou banco de dados nesta versão. Use **Baixar backup** regularmente para manter uma cópia dos seus dados.
+
+A chave de armazenamento legada `studysaver:v1` foi preservada para que os dados existentes continuem disponíveis após a atualização.
+
+## Publicação
+
+O projeto é estático e pode ser publicado diretamente na Vercel, sem etapa de build. O arquivo `sw.js` deve ser servido na raiz do domínio para controlar a aplicação.
