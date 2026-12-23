@@ -631,12 +631,16 @@ function renderWeekly() {
   $('weekMinutes').textContent = totals.minutes;
   $('weekSessions').textContent = totals.sessions;
   $('weekCards').textContent = totals.cards;
+  const activeOn = key => {
+    const dayHistory = state.history[key] || {};
+    return !!(Number(dayHistory.focusMinutes) || Number(dayHistory.focusSessions) || Number(dayHistory.cardsReviewed) ||
+      state.tasks.some(t => t.done && t.doneAt === key));
+  };
   let streak = 0;
-  for (let offset = 0; offset < 365; offset++) {
+  const firstDay = activeOn(todayISO()) ? 0 : 1;
+  for (let offset = firstDay; offset < 365; offset++) {
     const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
-    const key = toISO(date), dayHistory = state.history[key] || {};
-    const tasks = state.tasks.some(t => t.done && t.doneAt === key);
-    if ((Number(dayHistory.focusMinutes) || Number(dayHistory.focusSessions) || Number(dayHistory.cardsReviewed) || tasks)) streak++;
+    if (activeOn(toISO(date))) streak++;
     else break;
   }
   $('studyStreak').textContent = streak + (streak === 1 ? ' dia seguido' : ' dias seguidos');
