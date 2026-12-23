@@ -1,0 +1,24 @@
+{
+  "name": "Aprendum — Aprenda no seu ritmo",
+  "short_name": "Aprendum",
+  "description": "Organize seus estudos, revise com repetição espaçada e transforme foco em progresso.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3eee3",
+  "theme_color": "#d9480f",
+  "categories": [
+    "education",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
