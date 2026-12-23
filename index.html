@@ -490,7 +490,7 @@ const ACADEMY_TRACKS = [
 const ACADEMY_LESSONS = {
   "logic-problem": {
     "lesson": "Antes de programar, defina objetivo, entradas, saídas e regras. Divida o problema em passos pequenos e verificáveis.",
-    "example": "entrada: idade, possuiDocumento\\nse idade >= 18 E possuiDocumento:\\n  resultado = \"entrada permitida\"\\nsenão:\\n  resultado = \"entrada negada\"",
+    "example": "entrada: idade, possuiDocumento\nse idade >= 18 E possuiDocumento:\n  resultado = \"entrada permitida\"\nsenão:\n  resultado = \"entrada negada\"",
     "question": "Qual é o melhor primeiro passo ao receber um problema novo?",
     "choices": [
       "Começar a programar imediatamente",
@@ -502,7 +502,7 @@ const ACADEMY_LESSONS = {
   },
   "logic-variables": {
     "lesson": "Uma variável associa um nome a um valor. Use string para texto, number para números e boolean para verdadeiro/falso. const evita reatribuição; let permite reatribuir.",
-    "example": "const nome = \"Ana\";\\nlet idade = 20;\\nconst ativo = true;\\nconst saldo = 125.50;",
+    "example": "const nome = \"Ana\";\nlet idade = 20;\nconst ativo = true;\nconst saldo = 125.50;",
     "question": "Qual tipo representa melhor se uma conta está ativa?",
     "choices": [
       "string",
@@ -514,7 +514,7 @@ const ACADEMY_LESSONS = {
   },
   "logic-conditions": {
     "lesson": "Condições escolhem caminhos de execução. if testa uma expressão; else if permite alternativas e else cobre os demais casos. && significa E, || significa OU e ! significa NÃO.",
-    "example": "const nota = 6;\\nif (nota >= 7) {\\n  console.log(\"Aprovado\");\\n} else if (nota >= 5) {\\n  console.log(\"Recuperação\");\\n} else {\\n  console.log(\"Reprovado\");\\n}",
+    "example": "const nota = 6;\nif (nota >= 7) {\n  console.log(\"Aprovado\");\n} else if (nota >= 5) {\n  console.log(\"Recuperação\");\n} else {\n  console.log(\"Reprovado\");\n}",
     "question": "Com nota igual a 6, qual ramo será executado?",
     "choices": [
       "Aprovado",
@@ -526,7 +526,7 @@ const ACADEMY_LESSONS = {
   },
   "logic-loops": {
     "lesson": "Laços repetem instruções. Use for quando a repetição é controlada por um contador; use while quando depende de uma condição. Garanta que a condição de parada possa ser alcançada.",
-    "example": "let soma = 0;\\nfor (let numero = 1; numero <= 100; numero++) {\\n  soma += numero;\\n}\\nconsole.log(soma); // 5050",
+    "example": "let soma = 0;\nfor (let numero = 1; numero <= 100; numero++) {\n  soma += numero;\n}\nconsole.log(soma); // 5050",
     "question": "O que evita que um while rode para sempre?",
     "choices": [
       "Uma condição que eventualmente se torne falsa",
@@ -538,7 +538,7 @@ const ACADEMY_LESSONS = {
   },
   "logic-functions": {
     "lesson": "Funções agrupam uma responsabilidade e podem receber parâmetros e devolver resultados com return. Teste também limites e entradas inválidas.",
-    "example": "function aplicarDesconto(preco, percentual) {\\n  if (preco < 0 || percentual < 0 || percentual > 100) {\\n    throw new Error(\"Valores inválidos\");\\n  }\\n  return preco * (1 - percentual / 100);\\n}\\nconsole.log(aplicarDesconto(100, 10)); // 90",
+    "example": "function aplicarDesconto(preco, percentual) {\n  if (preco < 0 || percentual < 0 || percentual > 100) {\n    throw new Error(\"Valores inválidos\");\n  }\n  return preco * (1 - percentual / 100);\n}\nconsole.log(aplicarDesconto(100, 10)); // 90",
     "question": "Qual é a principal função do return?",
     "choices": [
       "Repetir a função",
@@ -550,7 +550,7 @@ const ACADEMY_LESSONS = {
   },
   "web-html": {
     "lesson": "HTML descreve estrutura e significado. header, nav, main, section e footer ajudam tecnologias assistivas a compreender a página. Associe rótulos aos campos de formulário.",
-    "example": "<main>\\n  <h1>Meu perfil</h1>\\n  <section aria-labelledby=\"sobre\">\\n    <h2 id=\"sobre\">Sobre mim</h2>\\n    <p>Aprendendo desenvolvimento web.</p>\\n  </section>\\n</main>",
+    "example": "<main>\n  <h1>Meu perfil</h1>\n  <section aria-labelledby=\"sobre\">\n    <h2 id=\"sobre\">Sobre mim</h2>\n    <p>Aprendendo desenvolvimento web.</p>\n  </section>\n</main>",
     "question": "Qual elemento envolve o conteúdo principal da página?",
     "choices": [
       "main",
@@ -562,7 +562,7 @@ const ACADEMY_LESSONS = {
   },
   "web-css": {
     "lesson": "CSS controla apresentação. O box model considera conteúdo, padding, borda e margem. Flexbox organiza em uma dimensão; Grid em linhas e colunas. Media queries adaptam o layout.",
-    "example": "* { box-sizing: border-box; }\\n.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }\\n@media (max-width: 600px) { .cards { grid-template-columns: 1fr; } }",
+    "example": "* { box-sizing: border-box; }\n.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }\n@media (max-width: 600px) { .cards { grid-template-columns: 1fr; } }",
     "question": "O que a media query faz em telas de até 600px?",
     "choices": [
       "Oculta os cartões",
@@ -574,7 +574,7 @@ const ACADEMY_LESSONS = {
   },
   "web-js": {
     "lesson": "JavaScript no navegador responde a eventos e atualiza a interface. Selecione elementos do DOM, escute eventos e use textContent para inserir texto não confiável sem interpretar marcação HTML.",
-    "example": "const botao = document.querySelector(\"#adicionar\");\\nbotao.addEventListener(\"click\", () => {\\n  const item = document.createElement(\"li\");\\n  item.textContent = \"Nova tarefa\";\\n  document.querySelector(\"#tarefas\").append(item);\\n});",
+    "example": "const botao = document.querySelector(\"#adicionar\");\nbotao.addEventListener(\"click\", () => {\n  const item = document.createElement(\"li\");\n  item.textContent = \"Nova tarefa\";\n  document.querySelector(\"#tarefas\").append(item);\n});",
     "question": "Por que textContent é uma boa escolha para texto digitado pelo usuário?",
     "choices": [
       "Interpreta o texto como HTML",
@@ -586,7 +586,7 @@ const ACADEMY_LESSONS = {
   },
   "web-http": {
     "lesson": "HTTP conecta clientes e servidores. GET consulta, POST cria/processa, PUT substitui, PATCH altera parcialmente e DELETE solicita remoção. 2xx indica sucesso, 4xx erro na requisição e 5xx falha no servidor.",
-    "example": "async function buscarLivros() {\\n  const resposta = await fetch(\"/api/livros\");\\n  if (!resposta.ok) throw new Error(\"HTTP \" + resposta.status);\\n  return resposta.json();\\n}",
+    "example": "async function buscarLivros() {\n  const resposta = await fetch(\"/api/livros\");\n  if (!resposta.ok) throw new Error(\"HTTP \" + resposta.status);\n  return resposta.json();\n}",
     "question": "Qual método HTTP é normalmente usado para consultar uma lista?",
     "choices": [
       "GET",
@@ -598,7 +598,7 @@ const ACADEMY_LESSONS = {
   },
   "web-security": {
     "lesson": "O navegador não é uma fronteira confiável. Valide dados também no servidor, autorize cada operação e limite privilégios. Não exponha segredos no código cliente nem confie apenas em controles visuais.",
-    "example": "// Exiba texto recebido como texto:\\nelemento.textContent = comentarioDoUsuario;\\n\\n// Evite interpretar entrada não confiável:\\n// elemento.innerHTML = comentarioDoUsuario;",
+    "example": "// Exiba texto recebido como texto:\nelemento.textContent = comentarioDoUsuario;\n\n// Evite interpretar entrada não confiável:\n// elemento.innerHTML = comentarioDoUsuario;",
     "question": "Onde uma regra de autorização deve ser aplicada?",
     "choices": [
       "Somente escondendo o botão",
@@ -610,7 +610,7 @@ const ACADEMY_LESSONS = {
   },
   "git-basics": {
     "lesson": "A working tree contém alterações; git add prepara arquivos no staging; git commit registra um snapshot no histórico. Commits pequenos e descritivos facilitam revisão e recuperação.",
-    "example": "git status\\ngit add src/app.js\\ngit diff --staged\\ngit commit -m \"feat: add task filter\"",
+    "example": "git status\ngit add src/app.js\ngit diff --staged\ngit commit -m \"feat: add task filter\"",
     "question": "Qual comando mostra as alterações preparadas para o próximo commit?",
     "choices": [
       "git diff --staged",
@@ -622,7 +622,7 @@ const ACADEMY_LESSONS = {
   },
   "git-branch": {
     "lesson": "Branches permitem desenvolver mudanças isoladamente. Crie uma branch para a tarefa, faça commits nela e abra um pull request. Integre somente depois das revisões e validações necessárias.",
-    "example": "git switch -c feat/task-filter\\n# faça alterações e commits\\ngit push -u origin feat/task-filter\\n# depois abra um Pull Request",
+    "example": "git switch -c feat/task-filter\n# faça alterações e commits\ngit push -u origin feat/task-filter\n# depois abra um Pull Request",
     "question": "Por que trabalhar em uma branch de feature?",
     "choices": [
       "Isolar a mudança sem alterar diretamente a principal",
@@ -634,7 +634,7 @@ const ACADEMY_LESSONS = {
   },
   "git-conflict": {
     "lesson": "Conflitos acontecem quando mudanças concorrentes não podem ser combinadas automaticamente. Entenda a intenção de cada lado, edite o resultado, remova marcadores e rode testes.",
-    "example": "<<<<<<< HEAD\\nconst saudacao = \"Olá\";\\n=======\\nconst saudacao = \"Oi\";\\n>>>>>>> outra-branch\\n\\n# Escolha o conteúdo final e remova os marcadores.",
+    "example": "<<<<<<< HEAD\nconst saudacao = \"Olá\";\n=======\nconst saudacao = \"Oi\";\n>>>>>>> outra-branch\n\n# Escolha o conteúdo final e remova os marcadores.",
     "question": "Depois de resolver manualmente um conflito, o que fazer?",
     "choices": [
       "Concluir sem revisar",
@@ -646,7 +646,7 @@ const ACADEMY_LESSONS = {
   },
   "git-review": {
     "lesson": "Uma boa revisão verifica comportamento, escopo, legibilidade, segurança, testes e documentação. Registre evidências e limitações. CI verde significa que os checks configurados passaram, não que todos os fluxos possíveis foram testados.",
-    "example": "Checklist de revisão:\\n- [ ] Escopo corresponde ao objetivo\\n- [ ] Casos principais e limites testados\\n- [ ] Sem segredos ou dados sensíveis\\n- [ ] Documentação atualizada\\n- [ ] CI e preview verificados",
+    "example": "Checklist de revisão:\n- [ ] Escopo corresponde ao objetivo\n- [ ] Casos principais e limites testados\n- [ ] Sem segredos ou dados sensíveis\n- [ ] Documentação atualizada\n- [ ] CI e preview verificados",
     "question": "O que uma CI verde comprova?",
     "choices": [
       "Todos os comportamentos possíveis estão corretos",
