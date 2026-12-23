@@ -3,8 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>StudySaver</title>
-<meta name="description" content="StudySaver: planejador estudantil com tarefas, flashcards e temporizador de foco.">
+<title>Aprendum — Aprenda no seu ritmo</title>
+<meta name="description" content="Aprendum: organize seus estudos, revise com repetição espaçada e transforme foco em progresso.">
+<meta name="theme-color" content="#d9480f">
+<meta name="application-name" content="Aprendum">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
 <style>
 :root{
   --paper:#f3eee3;--surface:#fffdf7;--ink:#1c1b18;--muted:#5f5a50;--edge:#1c1b18;--sh:#1c1b18;
@@ -208,6 +214,16 @@ footer{margin-top:22px;text-align:center;font-size:.84rem;color:var(--muted);dis
   footer .btn{width:100%}
 }
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+
+.head-actions{display:flex;align-items:center;gap:8px;flex:none}
+.task-search{min-width:190px}
+.review-summary{margin:10px 0 4px;padding:10px 14px;border:1px dashed var(--edge);border-radius:8px;color:var(--muted);font-size:.86rem;text-align:center;background:var(--paper)}
+.rating-row{margin:8px 0 4px}
+.rating-row .btn{min-width:88px}
+.review-switch{justify-content:center;flex-wrap:wrap;font-size:.9rem;color:var(--muted)}
+.footer-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.footnote{font-size:.75rem;opacity:.75}
+@media(max-width:620px){.head-actions{width:100%}.head-actions .btn{flex:1;width:auto}.task-search{min-width:0;width:100%}.rating-row{display:grid;grid-template-columns:1fr 1fr;width:100%}.rating-row .btn{width:100%}.footer-actions{width:100%;display:grid;grid-template-columns:1fr 1fr}.footer-actions .btn{width:100%}}
 </style>
 </head>
 <body>
@@ -215,9 +231,9 @@ footer{margin-top:22px;text-align:center;font-size:.84rem;color:var(--muted);dis
   <header class="glass top">
     <div class="brand">
       <svg viewBox="0 0 48 48" aria-hidden="true"><rect class="mk" x="3" y="3" width="42" height="42" rx="9"/><path class="ck" d="M13 25l8 8 15-17"/></svg>
-      <div><h1>StudySaver</h1><p class="sub" id="today"></p></div>
+      <div><h1>Aprendum</h1><p class="sub" id="today">APRENDA NO SEU RITMO · CONQUISTE SEU FUTURO</p></div>
     </div>
-    <button class="btn ghost" id="themeBtn" type="button" aria-pressed="false"></button>
+    <div class="head-actions"><button class="btn ghost small" id="installBtn" type="button" hidden>Instalar app</button><button class="btn ghost" id="themeBtn" type="button" aria-pressed="false"></button></div>
   </header>
 
   <section class="glass daily" aria-labelledby="dailyTitle">
@@ -266,6 +282,8 @@ footer{margin-top:22px;text-align:center;font-size:.84rem;color:var(--muted);dis
       <div class="toolbar">
         <div class="seg" id="catSeg" role="group" aria-label="Filtrar por categoria"></div>
         <div class="filters">
+          <label class="sr" for="taskSearch">Buscar tarefas</label>
+          <input class="field task-search" id="taskSearch" type="search" placeholder="Buscar tarefa..." autocomplete="off">
           <label class="sr" for="fStatus">Status</label>
           <select class="field" id="fStatus"><option value="all">Todas</option><option value="pending">Pendentes</option><option value="done">Concluídas</option></select>
           <label class="sr" for="fSort">Ordenar</label>
@@ -293,6 +311,14 @@ footer{margin-top:22px;text-align:center;font-size:.84rem;color:var(--muted);dis
           <button class="btn green" id="flipBtn" type="button">Virar</button>
           <button class="btn" id="nextBtn" type="button">Próximo →</button>
         </div>
+        <div class="review-summary" id="reviewSummary" aria-live="polite">Preparando sua revisão...</div>
+        <div class="row rating-row" id="ratingRow" aria-label="Avalie sua lembrança">
+          <button class="btn red small" data-rating="again" type="button">Errei</button>
+          <button class="btn ghost small" data-rating="hard" type="button">Difícil</button>
+          <button class="btn green small" data-rating="good" type="button">Lembrei</button>
+          <button class="btn small" data-rating="easy" type="button">Fácil</button>
+        </div>
+        <label class="switch review-switch"><input type="checkbox" id="reviewOnly"><span class="sl"></span><span>Revisão inteligente: mostrar apenas cartões vencidos</span></label>
         <div class="row">
           <button class="btn ghost small" id="shuffleBtn" type="button">Embaralhar</button>
           <button class="btn ghost small" id="editCardBtn" type="button">Editar</button>
@@ -327,8 +353,14 @@ footer{margin-top:22px;text-align:center;font-size:.84rem;color:var(--muted);dis
   </main>
 
   <footer>
-    <span>Seus dados ficam salvos apenas neste navegador (localStorage).</span>
-    <button class="btn ghost small" id="resetDataBtn" type="button">Restaurar exemplos</button>
+    <span>Seus dados ficam salvos neste navegador. Faça backups para não perder seu progresso.</span>
+    <div class="footer-actions">
+      <button class="btn ghost small" id="exportBackupBtn" type="button">Baixar backup</button>
+      <button class="btn ghost small" id="importBackupBtn" type="button">Restaurar backup</button>
+      <input id="backupFile" type="file" accept="application/json,.json" hidden>
+      <button class="btn ghost small" id="resetDataBtn" type="button">Restaurar exemplos</button>
+    </div>
+    <span class="footnote">Aprendum · Sua jornada de aprendizagem, um dia de cada vez.</span>
   </footer>
 </div>
 
@@ -362,7 +394,7 @@ const dayDiff = iso => {
   return Math.round((new Date(y, m - 1, d) - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 86400000);
 };
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
-const isISO = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
+const isISO = s => { if (!/^\d{4}-\d{2}-\d{2}$/.test(s || '')) return false; const [y, m, d] = s.split('-').map(Number); const date = new Date(y, m - 1, d); return date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d; };
 
 function h(tag, attrs, ...kids) {
   const e = document.createElement(tag);
@@ -423,7 +455,7 @@ function seed(prefs) {
       card('Estruturas de Dados', 'Por que balancear uma árvore binária de busca?', 'Sem balanceamento ela pode degenerar em uma lista (O(n)). Balanceada, mantém altura O(log n) e buscas em O(log n).')
     ],
     focus: { date: todayISO(), sessions: 1, minutes: 25 },
-    prefs: Object.assign({ theme: dark ? 'dark' : 'light', demo: false, tab: 'tasks', cat: 'all', status: 'all', sort: 'due', deck: 'all' }, prefs || {})
+    prefs: Object.assign({ theme: dark ? 'dark' : 'light', demo: false, tab: 'tasks', cat: 'all', status: 'all', sort: 'due', deck: 'all', search: '', reviewOnly: false }, prefs || {})
   };
 }
 
@@ -443,6 +475,13 @@ function load() {
   return seed();
 }
 let state = load();
+function normalizeCards(cards) {
+  return cards.map(c => ({ ...c, interval: Number.isFinite(Number(c.interval)) ? Math.max(0, Number(c.interval)) : 0,
+    repetitions: Number.isFinite(Number(c.repetitions)) ? Math.max(0, Number(c.repetitions)) : 0,
+    ease: Number.isFinite(Number(c.ease)) ? Math.min(3.5, Math.max(1.3, Number(c.ease))) : 2.5,
+    nextReview: isISO(c.nextReview) ? c.nextReview : todayISO() }));
+}
+state.cards = normalizeCards(state.cards);
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(state)); }
   catch (e) { if (storageOk) { storageOk = false; toast('Armazenamento indisponível: as alterações não serão salvas.'); } }
@@ -561,7 +600,9 @@ function renderTop3() {
 /* ---------- tarefas ---------- */
 function visibleTasks() {
   const { cat, status, sort } = state.prefs;
-  const list = state.tasks.filter(x => (cat === 'all' || x.cat === cat) && (status === 'all' || (status === 'done' ? x.done : !x.done)));
+  const query = String(state.prefs.search || '').trim().toLocaleLowerCase('pt-BR');
+  const list = state.tasks.filter(x => (cat === 'all' || x.cat === cat) && (status === 'all' || (status === 'done' ? x.done : !x.done)) &&
+    (!query || [x.title, x.cat, x.prio].join(' ').toLocaleLowerCase('pt-BR').includes(query)));
   const byDue = (a, b) => a.due.localeCompare(b.due) || PRIOS[b.prio].rank - PRIOS[a.prio].rank;
   const byPrio = (a, b) => PRIOS[b.prio].rank - PRIOS[a.prio].rank || a.due.localeCompare(b.due);
   const byNew = (a, b) => b.created - a.created;
@@ -647,12 +688,14 @@ function exportCSV() {
     .map(x => [x.title, x.cat, PRIOS[x.prio].label, x.due, x.done ? 'Concluída' : 'Pendente', x.doneAt || '']);
   const csv = '\ufeff' + [head, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-  const a = h('a', { href: url, download: `studysaver-tarefas-${todayISO()}.csv`, style: 'display:none' });
+  const a = h('a', { href: url, download: `aprendum-tarefas-${todayISO()}.csv`, style: 'display:none' });
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1500);
   toast(`${rows.length} tarefas exportadas (CSV).`);
 }
 $('exportBtn').addEventListener('click', exportCSV);
+$('taskSearch').value = state.prefs.search || '';
+$('taskSearch').addEventListener('input', e => { state.prefs.search = e.target.value; save(); renderTasks(); });
 $('fStatus').addEventListener('change', e => { state.prefs.status = e.target.value; save(); renderTasks(); });
 $('fSort').addEventListener('change', e => { state.prefs.sort = e.target.value; save(); renderTasks(); });
 
@@ -661,7 +704,8 @@ const view = { order: [], idx: 0 };
 const decks = () => [...new Set(state.cards.map(c => c.deck))];
 function buildOrder(keepId) {
   const dk = state.prefs.deck;
-  view.order = state.cards.filter(c => dk === 'all' || c.deck === dk).map(c => c.id);
+  view.order = state.cards.filter(c => (dk === 'all' || c.deck === dk) && (!state.prefs.reviewOnly || !c.nextReview || c.nextReview <= todayISO()))
+    .sort((a, b) => (a.nextReview || '').localeCompare(b.nextReview || '')).map(c => c.id);
   const i = keepId ? view.order.indexOf(keepId) : -1;
   view.idx = i >= 0 ? i : Math.min(view.idx, Math.max(0, view.order.length - 1));
 }
@@ -680,6 +724,12 @@ const isFlipped = () => $('card').classList.contains('flipped');
 function paintCard() {
   const c = curCard(), has = !!c;
   $('cardArea').hidden = !has; $('cardEmpty').hidden = has;
+  $('cardEmpty').textContent = state.prefs.reviewOnly ? 'Você está em dia! Nenhum cartão precisa de revisão agora.' : 'Nenhum cartão neste baralho.';
+  const due = state.cards.filter(x => !x.nextReview || x.nextReview <= todayISO()).length;
+  $('reviewSummary').textContent = has ? `Revisão ${view.idx + 1} de ${view.order.length} · ${due} cartão(ões) aguardando revisão · Próxima: ${c.nextReview === todayISO() ? 'hoje' : c.nextReview}` : `${due} cartão(ões) aguardando revisão. Adicione cartões ou desligue o filtro de revisão.`;
+  $('ratingRow').hidden = !has;
+  $('ratingRow').querySelectorAll('button').forEach(b => b.disabled = !has);
+  $('reviewOnly').checked = !!state.prefs.reviewOnly;
   $('cardCount').textContent = has ? `Cartão ${view.idx + 1} de ${view.order.length}` : '';
   if (!has) return;
   $('frontTxt').textContent = c.front; $('backTxt').textContent = c.back; $('frontTag').textContent = c.deck;
@@ -695,6 +745,24 @@ function go(delta) {
   view.idx = (view.idx + delta + view.order.length) % view.order.length; showCard();
 }
 $('deckSel').addEventListener('change', e => { state.prefs.deck = e.target.value; save(); view.idx = 0; renderCards(); });
+$('reviewOnly').addEventListener('change', e => { state.prefs.reviewOnly = e.target.checked; save(); view.idx = 0; renderCards(); });
+function rateCard(rating) {
+  const c = curCard(); if (!c) return;
+  const today = new Date();
+  const add = days => { const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + days); return toISO(d); };
+  const intervals = { again: 1, hard: Math.max(1, Math.round(c.interval * 1.2) || 1), good: c.interval ? Math.max(3, Math.round(c.interval * c.ease)) : 3, easy: c.interval ? Math.max(7, Math.round(c.interval * (c.ease + 1))) : 7 };
+  c.interval = intervals[rating]; c.repetitions = rating === 'again' ? 0 : c.repetitions + 1;
+  c.ease = Math.min(3.5, Math.max(1.3, c.ease + (rating === 'easy' ? .15 : rating === 'hard' ? -.15 : rating === 'again' ? -.25 : 0)));
+  c.nextReview = add(c.interval); save();
+  if (state.prefs.reviewOnly) {
+    renderCards();
+    toast(!view.order.length ? 'Revisão concluída! Você está em dia.' : `Próxima revisão em ${c.interval === 1 ? 'amanhã' : `${c.interval} dias`}.`);
+  } else {
+    go(1); paintCard();
+    toast(`Cartão agendado para ${c.interval === 1 ? 'amanhã' : `daqui a ${c.interval} dias`}.`);
+  }
+}
+$('ratingRow').addEventListener('click', e => { const b = e.target.closest('[data-rating]'); if (b) rateCard(b.dataset.rating); });
 $('card').addEventListener('click', () => setFlipped(!isFlipped()));
 $('card').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setFlipped(!isFlipped()); } });
 $('flipBtn').addEventListener('click', () => setFlipped(!isFlipped()));
@@ -734,7 +802,7 @@ function renderTimer() {
   $('timeTxt').textContent = txt; $('timeStatus').textContent = T.status;
   $('timerArc').style.strokeDashoffset = RING_TIMER * (1 - rem / total);
   $('startBtn').textContent = T.running ? 'Pausar' : rem < total ? 'Continuar' : 'Iniciar';
-  document.title = T.running ? `${txt} · StudySaver` : 'StudySaver';
+  document.title = T.running ? `${txt} · Aprendum` : 'Aprendum';
 }
 function resetTimer(status) {
   clearInterval(T.iv); T.running = false; T.remaining = totalMs(); T.status = status || 'Pronto para focar'; renderTimer();
@@ -809,6 +877,8 @@ function renderAll() {
   const ds = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
   $('today').textContent = ds.charAt(0).toUpperCase() + ds.slice(1);
   $('demoSw').checked = state.prefs.demo;
+  $('taskSearch').value = state.prefs.search || '';
+  $('reviewOnly').checked = !!state.prefs.reviewOnly;
   $('aDue').value = todayISO();
   renderTasks(); renderCards();
   if (!T.running) resetTimer();
@@ -817,6 +887,43 @@ function renderAll() {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderTasks(); $('aDue').value = $('aDue').value || todayISO(); } });
 if (!storageOk) toast('Armazenamento indisponível: as alterações não serão salvas.');
 renderAll();
+
+/* ---------- backup completo ---------- */
+function downloadJSON(data, filename) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' }));
+  const a = h('a', { href: url, download: filename, style: 'display:none' }); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+$('exportBackupBtn').addEventListener('click', () => {
+  downloadJSON({ app: 'Aprendum', schemaVersion: 2, exportedAt: new Date().toISOString(), data: state }, `aprendum-backup-${todayISO()}.json`);
+  toast('Backup completo baixado. Guarde esse arquivo em local seguro.');
+});
+$('importBackupBtn').addEventListener('click', () => $('backupFile').click());
+$('backupFile').addEventListener('change', async e => {
+  const file = e.target.files && e.target.files[0]; e.target.value = ''; if (!file) return;
+  if (file.size > 2 * 1024 * 1024) { toast('Arquivo muito grande. O limite é 2 MB.'); return; }
+  try {
+    const parsed = JSON.parse(await file.text()); const incoming = parsed && parsed.data ? parsed.data : parsed;
+    if (!incoming || !Array.isArray(incoming.tasks) || !Array.isArray(incoming.cards) || incoming.tasks.length > 5000 || incoming.cards.length > 5000) throw new Error('Formato inválido');
+    const safeTasks = incoming.tasks.every(x => x && typeof x.title === 'string' && typeof x.id === 'string' && isISO(x.due) && CATS.includes(x.cat) && Object.prototype.hasOwnProperty.call(PRIOS, x.prio) && typeof x.done === 'boolean');
+    const safeCards = incoming.cards.every(x => x && typeof x.front === 'string' && typeof x.back === 'string' && typeof x.deck === 'string' && x.front.length <= 500 && x.back.length <= 500 && x.deck.length <= 40);
+    if (!safeTasks || !safeCards) throw new Error('Dados inconsistentes');
+    if (!confirm(`Importar ${incoming.tasks.length} tarefa(s) e ${incoming.cards.length} flashcard(s)? Os dados atuais serão substituídos.`)) return;
+    const defaults = seed(); state = { ...defaults, ...incoming, prefs: { ...defaults.prefs, ...(incoming.prefs || {}) }, focus: incoming.focus || defaults.focus };
+    state.cards = normalizeCards(state.cards); save(); resetTimer(); renderAll(); toast('Backup restaurado com sucesso.');
+  } catch (err) { toast('Não foi possível importar: arquivo inválido ou incompatível.'); }
+});
+
+/* ---------- instalação e funcionamento offline ---------- */
+let installPrompt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; $('installBtn').hidden = false; });
+$('installBtn').addEventListener('click', async () => {
+  if (!installPrompt) return; installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; $('installBtn').hidden = true;
+});
+window.addEventListener('appinstalled', () => { $('installBtn').hidden = true; toast('Aprendum instalado! Bons estudos.'); });
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
 })();
 </script>
 </body>
