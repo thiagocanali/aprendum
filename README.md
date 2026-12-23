@@ -8,6 +8,7 @@ Aprendum é um espaço pessoal de aprendizagem e produtividade, feito para ajuda
 
 - **Planejamento:** tarefas com categoria, prioridade, prazo, filtros e busca.
 - **Visão diária:** progresso, tarefas atrasadas e três prioridades sugeridas.
+- **Evolução semanal:** minutos de foco, sessões concluídas, cartões revisados, atividade por dia e sequência de dias ativos.
 - **Flashcards:** baralhos próprios, navegação e edição de cartões.
 - **Revisão inteligente:** repetição espaçada com avaliações *Errei*, *Difícil*, *Lembrei* e *Fácil*.
 - **Foco:** temporizador Pomodoro de 25 minutos, com modo de demonstração.
@@ -29,7 +30,7 @@ Abra http://localhost:8080.
 
 ## Dados e privacidade
 
-A versão atual é local-first: tarefas, flashcards, preferências e estatísticas ficam no armazenamento do navegador (`localStorage`). Não há conta, API, sincronização entre dispositivos ou banco de dados nesta versão. Use **Baixar backup** regularmente para manter uma cópia dos seus dados.
+A versão atual é local-first: tarefas, flashcards, preferências, estatísticas do dia e histórico de atividade (até 365 dias) ficam no armazenamento do navegador (`localStorage`). O histórico registra sessões de foco concluídas, revisões de cartões e tarefas concluídas. Não há conta, API, sincronização entre dispositivos ou banco de dados nesta versão. Use **Baixar backup** regularmente para manter uma cópia dos seus dados.
 
 A chave de armazenamento legada `studysaver:v1` foi preservada para que os dados existentes continuem disponíveis após a atualização.
 
