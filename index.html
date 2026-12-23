@@ -485,6 +485,7 @@ function seed(prefs) {
       card('Estruturas de Dados', 'Por que balancear uma árvore binária de busca?', 'Sem balanceamento ela pode degenerar em uma lista (O(n)). Balanceada, mantém altura O(log n) e buscas em O(log n).')
     ],
     focus: { date: todayISO(), sessions: 1, minutes: 25 },
+    history: {},
     prefs: Object.assign({ theme: dark ? 'dark' : 'light', demo: false, tab: 'tasks', cat: 'all', status: 'all', sort: 'due', deck: 'all', search: '', reviewOnly: false }, prefs || {})
   };
 }
@@ -512,7 +513,20 @@ function normalizeCards(cards) {
     nextReview: isISO(c.nextReview) ? c.nextReview : todayISO() }));
 }
 state.cards = normalizeCards(state.cards);
-state.history = state.history && typeof state.history === 'object' && !Array.isArray(state.history) ? state.history : {};
+function normalizeHistory(history) {
+  if (!history || typeof history !== 'object' || Array.isArray(history)) return {};
+  const clean = {};
+  Object.entries(history).forEach(([day, value]) => {
+    if (!isISO(day) || !value || typeof value !== 'object' || Array.isArray(value)) return;
+    clean[day] = {
+      focusSessions: Math.max(0, Number(value.focusSessions) || 0),
+      focusMinutes: Math.max(0, Number(value.focusMinutes) || 0),
+      cardsReviewed: Math.max(0, Number(value.cardsReviewed) || 0)
+    };
+  });
+  return clean;
+}
+state.history = normalizeHistory(state.history);
 if (state.focus && state.focus.date && (state.focus.sessions || state.focus.minutes) && !state.history[state.focus.date]) {
   state.history[state.focus.date] = { focusSessions: Number(state.focus.sessions) || 0, focusMinutes: Number(state.focus.minutes) || 0, cardsReviewed: 0 };
 }
@@ -991,7 +1005,7 @@ $('backupFile').addEventListener('change', async e => {
     if (!safeTasks || !safeCards) throw new Error('Dados inconsistentes');
     if (!confirm(`Importar ${incoming.tasks.length} tarefa(s) e ${incoming.cards.length} flashcard(s)? Os dados atuais serão substituídos.`)) return;
     const defaults = seed(); state = { ...defaults, ...incoming, prefs: { ...defaults.prefs, ...(incoming.prefs || {}) }, focus: incoming.focus || defaults.focus };
-    state.cards = normalizeCards(state.cards); save(); resetTimer(); renderAll(); toast('Backup restaurado com sucesso.');
+    state.cards = normalizeCards(state.cards); state.history = normalizeHistory(state.history); save(); resetTimer(); renderAll(); toast('Backup restaurado com sucesso.');
   } catch (err) { toast('Não foi possível importar: arquivo inválido ou incompatível.'); }
 });
 
