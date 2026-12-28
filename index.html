@@ -1029,7 +1029,7 @@ function toggleAcademyModule(moduleId) {
 
 const FULLSTACK_EXERCISES = {
  portfolio: { title:"Laboratório 1 — Auditoria semântica", prompt:"Cole um trecho HTML do seu portfólio. O verificador procura main, h1 e nav com aria-label.", placeholder:"<nav aria-label=\"Navegação principal\">...</nav>\n<main>\n  <h1>Meu portfólio</h1>\n</main>", multiline:true,
-  validate:value=>({ok:/<main\\b/i.test(value)&&/<h1\\b/i.test(value)&&/<nav\\b[^>]*aria-label\\s*=/i.test(value),success:"Estrutura mínima encontrada: main, h1 e navegação identificada.",failure:"Ainda falta main, h1 ou nav com aria-label. Revise a hierarquia e a identificação da navegação."}) },
+  validate:value=>({ok:/<main\b/i.test(value)&&/<h1\b/i.test(value)&&/<nav\b[^>]*aria-label\s*=/i.test(value),success:"Estrutura mínima encontrada: main, h1 e navegação identificada.",failure:"Ainda falta main, h1 ou nav com aria-label. Revise a hierarquia e a identificação da navegação."}) },
  taskapp: { title:"Laboratório 2 — Regra de domínio", prompt:"Digite um título de tarefa. A regra aceita texto não vazio com até 120 caracteres.", placeholder:"Ex.: Estudar funções JavaScript", multiline:false,
   validate:value=>({ok:value.trim().length>0&&value.trim().length<=120,success:"Título válido. A tarefa pode ser criada com esse valor normalizado.",failure:value.trim().length===0?"Título vazio: informe algum conteúdo.":"Limite excedido: use no máximo 120 caracteres."}) },
  api: { title:"Laboratório 3 — Contrato HTTP", prompt:"Informe método e rota, por exemplo: POST /api/v1/tasks. Teste uma combinação documentada.", placeholder:"POST /api/v1/tasks", multiline:false,
@@ -1040,18 +1040,19 @@ const FULLSTACK_EXERCISES = {
 const fullstackExerciseDrafts = Object.fromEntries(Object.keys(FULLSTACK_EXERCISES).map(id=>[id,{value:"",feedback:"",ok:false}]));
 function renderFullstackExercise(projectId) {
  const exercise=FULLSTACK_EXERCISES[projectId],draft=fullstackExerciseDrafts[projectId];
- const field=exercise.multiline
-  ? h("textarea",{class:"field",rows:"4","aria-label":exercise.title,placeholder:exercise.placeholder,oninput:e=>{draft.value=e.target.value;draft.feedback="";}},draft.value)
-  : h("input",{class:"field",type:"text","aria-label":exercise.title,placeholder:exercise.placeholder,value:draft.value,oninput:e=>{draft.value=e.target.value;draft.feedback="";}});
  const feedback=h("p",{class:"fs-exercise-feedback"+(draft.feedback?(draft.ok?" ok":" no"):""),"aria-live":"polite"},draft.feedback);
+ const onInput=e=>{draft.value=e.target.value;draft.feedback="";feedback.textContent="";feedback.className="fs-exercise-feedback";};
+ const field=exercise.multiline
+  ? h("textarea",{class:"field",rows:"4","aria-label":exercise.title,placeholder:exercise.placeholder,oninput:onInput},draft.value)
+  : h("input",{class:"field",type:"text","aria-label":exercise.title,placeholder:exercise.placeholder,value:draft.value,oninput:onInput});
+ const verify=()=>{const result=exercise.validate(draft.value);draft.ok=result.ok;draft.feedback=result.ok?result.success:result.failure;feedback.textContent=draft.feedback;feedback.className="fs-exercise-feedback "+(draft.ok?"ok":"no");};
  return h("section",{class:"fs-exercise","aria-label":exercise.title},
   h("h4",{},exercise.title),h("p",{},exercise.prompt),field,
   h("div",{class:"fs-exercise-actions"},
-   h("button",{class:"btn ghost small",type:"button",onclick:()=>{const result=exercise.validate(draft.value);draft.ok=result.ok;draft.feedback=result.ok?result.success:result.failure;renderFullstack();}}, "Verificar resposta"),
+   h("button",{class:"btn ghost small",type:"button",onclick:verify},"Verificar resposta"),
    h("span",{class:"small-note"},"Resposta avaliada localmente; nada é enviado.")),
   feedback);
 }
-
 function renderFullstack() {
  const completed=new Set(state.fullstack.completed), tasks=FULLSTACK_PROJECTS.flatMap(p=>p.tasks);
  $('fullstackSummary').textContent=completed.size+' de '+tasks.length+' etapas concluídas';
