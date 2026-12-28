@@ -11,7 +11,7 @@ Aprendum é um espaço pessoal de aprendizagem e produtividade, feito para ajuda
 - **Evolução semanal:** minutos de foco, sessões concluídas, cartões revisados, atividade por dia e sequência de dias ativos.
 - **Plano de estudos:** metas com sessões semanais, duração por sessão, cronograma automático e progresso por tarefas concluídas.
 - **Aprendum Academy:** trilhas guiadas de lógica de programação, fundamentos da Web e Git, com módulos, exercícios práticos e progresso salvo localmente.
-- **Jornada Full Stack:** quatro projetos progressivos — site responsivo, CRUD JavaScript, API REST e produto integrado — com checklist, stack sugerida, entregáveis e critérios de conclusão.
+- **Jornada Full Stack:** quatro projetos progressivos — site responsivo, CRUD JavaScript, API REST e produto integrado — com checklist persistente, guias passo a passo, exemplos de código, testes e critérios verificáveis.
 - **Flashcards:** baralhos próprios, navegação e edição de cartões.
 - **Revisão inteligente:** repetição espaçada com avaliações *Errei*, *Difícil*, *Lembrei* e *Fácil*.
 - **Foco:** temporizador Pomodoro de 25 minutos, com modo de demonstração.
