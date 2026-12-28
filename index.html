@@ -1041,7 +1041,8 @@ function renderFullstack() {
    h('p',{},h('b',{},'Stack sugerida: '),project.stack),h('p',{},h('b',{},'Entrega: '),project.deliverable),
    h('div',{class:'fs-progress',role:'progressbar','aria-label':'Progresso de '+project.title,'aria-valuemin':'0','aria-valuemax':String(project.tasks.length),'aria-valuenow':String(count)},
     h('i',{style:'width:'+Math.round(count/project.tasks.length*100)+'%'})),
-   h('ol',{class:'fs-tasks'},...items),h('div',{class:'fs-criteria'},h('strong',{},'Critérios de conclusão'),h('span',{},project.criteria)),\n   h('details',{class:'fs-guide'},h('summary',{},'Abrir guia prático: passo a passo, exemplos e testes'),h('div',{class:'fs-guide-body'},...(FULLSTACK_GUIDES[project.id]||[]).map(step=>h('section',{class:'fs-guide-step'},h('h4',{},step.title),h('p',{},step.body),h('pre',{},h('code',{},step.code)),h('p',{class:'fs-guide-check'},h('b',{},'Valide: '),step.check)))))));
+   h('ol',{class:'fs-tasks'},...items),h('div',{class:'fs-criteria'},h('strong',{},'Critérios de conclusão'),h('span',{},project.criteria)),
+   h('details',{class:'fs-guide'},h('summary',{},'Abrir guia prático: passo a passo, exemplos e testes'),h('div',{class:'fs-guide-body'},...(FULLSTACK_GUIDES[project.id]||[]).map(step=>h('section',{class:'fs-guide-step'},h('h4',{},step.title),h('p',{},step.body),h('pre',{},h('code',{},step.code)),h('p',{class:'fs-guide-check'},h('b',{},'Valide: '),step.check)))))));
  });
 }
 function toggleFullstackTask(taskId) {
